@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shimaa &amp; Ahmed | Wedding Invitation</title>
+<meta name="theme-color" content="#ece7dc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --paper:#ece7dc;
+    --ivory:#f7f3ea;
+    --ink:#4d5139;
+    --olive:#6d7255;
+    --sage:#979c7e;
+    --line:rgba(77,81,57,.35);
+    --intro-in:900ms;     /* set from CONFIG.introFadeInMs */
+    --dissolve:1500ms;    /* set from CONFIG.dissolveMs   */
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--font-en,'Cinzel'),serif;}
+  body{overflow-x:hidden}
+  body.locked{overflow:hidden;height:100vh;height:100dvh}
+  button,input,select,textarea{font-family:inherit;color:inherit}
+  img{display:block}
+
+  /* ---------- Arabic mode ---------- */
+  html[lang=ar],html[lang=ar] body{font-family:var(--font-ar,'Amiri'),'Cinzel',serif}
+  html[lang=ar] *{letter-spacing:0 !important}   /* letter-spacing breaks Arabic joining */
+
+  /* ---------- Loader / gate ---------- */
+  .gate{
+    position:fixed;inset:0;z-index:50;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;
+    transition:opacity var(--intro-in) ease, visibility var(--intro-in);
+  }
+  .gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .gate-inner{
+    display:flex;flex-direction:column;align-items:center;gap:34px;
+    opacity:0;transition:opacity .8s ease;
+  }
+  .gate-inner.in{opacity:1}
+  .gate-logo{width:min(210px,52vw);height:auto}
+  .slot{position:relative;width:min(280px,72vw);height:120px}
+  .loader,.welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;transition:opacity .6s ease}
+  .loader p{font-size:12px;letter-spacing:.35em;margin-bottom:16px;color:var(--olive)}
+  .loader{width:100%;padding-top:20px}
+  .loader.done{opacity:0;pointer-events:none}
+  .bar{width:100%;height:2px;background:var(--line);overflow:hidden;border-radius:2px}
+  .bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+  .pct{margin-top:12px;font-size:11px;letter-spacing:.3em;color:var(--sage)}
+
+  .welcome{opacity:0;visibility:hidden;gap:16px}
+  .welcome.ready{opacity:1;visibility:visible}
+  .welcome .hint{font-size:11px;letter-spacing:.3em;color:var(--olive)}
+  .open-btn{
+    background:none;border:1px solid var(--ink);padding:14px 34px;cursor:pointer;
+    font-size:13px;letter-spacing:.32em;font-weight:500;color:var(--ink);
+    transition:background .35s ease,color .35s ease;
+  }
+  .open-btn:hover,.open-btn:focus-visible{background:var(--ink);color:var(--ivory);outline:none}
+  html[lang=ar] .open-btn{font-size:20px}
+  html[lang=ar] .loader p{font-size:18px}
+  html[lang=ar] .welcome .hint{font-size:16px}
+  html[lang=ar] .pct{font-size:15px}
+
+  /* ---------- Language switch ---------- */
+  .lang{
+    position:fixed;top:14px;left:14px;z-index:70;background:rgba(247,243,234,.92);
+    border:1px solid var(--ink);padding:calc(8px * var(--ui-s,1)) calc(14px * var(--ui-s,1));cursor:pointer;font-size:calc(12px * var(--ui-s,1));letter-spacing:.2em;font-weight:500;
+    font-family:'Amiri','Cinzel',serif;transition:background .3s,color .3s;
+  }
+  .lang:hover,.lang:focus-visible{background:var(--ink);color:var(--ivory);outline:none}
+  .lang[hidden]{display:none}
+  html[lang=ar] .lang{font-family:'Cinzel','Amiri',serif}
+
+  /* ---------- Intro animation ---------- */
+  .intro{
+    position:fixed;inset:0;z-index:40;background:var(--paper);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;
+    transition:opacity var(--intro-in) ease, visibility var(--intro-in);   /* duration overridden in JS for the dissolve */
+  }
+  .intro.on{opacity:1;visibility:visible}
+  .intro img{
+    max-width:100%;max-height:100%;width:auto;height:100%;object-fit:contain;
+    -webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);
+    mask-composite:intersect;
+  }
+  @media (max-aspect-ratio:3/5){ .intro img{width:100%;object-fit:cover;-webkit-mask-image:none;mask-image:none} }
+
+  /* ---------- Invitation card ---------- */
+  .stage{
+    min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;
+    padding:clamp(0px,3vw,32px) 0;opacity:0;visibility:hidden;
+  }
+  .stage.show{opacity:1;visibility:visible}   /* appears instantly; the intro dissolves away on top of it */
+  .card{
+    --ratio:725/2200;
+    position:relative;container-type:inline-size;
+    width:min(100vw,470px);aspect-ratio:var(--ratio);
+    background-color:var(--ivory);background-size:100% 100%;background-position:center;background-repeat:no-repeat;
+    box-shadow:0 18px 60px rgba(60,60,40,.18);
+    overflow:hidden;
+  }
+  .content{
+    position:relative;z-index:2;min-height:100%;
+    padding:27px 19px 0;padding:27cqw 19cqw 60cqw;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    text-align:center;
+  }
+  .couple{
+    position:absolute;z-index:1;left:calc(50% + var(--cx,0cqw));transform:translateX(-50%);
+    width:var(--cw,64%);bottom:var(--cb,21cqw);height:auto;pointer-events:none;user-select:none;
+  }
+
+  .logo{width:calc(34cqw * var(--fs,1));height:auto}
+  .lead{font-size:calc(3.1cqw * var(--fs,1));letter-spacing:.28em;line-height:2;color:var(--olive);font-weight:500}
+  .intro-block{display:flex;flex-direction:column;align-items:center;gap:2.5cqw}
+  .names{font-weight:600;color:var(--ink);line-height:1.25}
+  .names span{display:block;font-size:calc(7.4cqw * var(--fs,1));letter-spacing:.1em}
+  .names em{display:block;font-style:normal;font-size:calc(5cqw * var(--fs,1));margin:1cqw 0;color:var(--sage);font-weight:400}
+  .rule{width:14cqw;height:1px;background:var(--line);margin:0 auto}
+  .date{font-size:calc(8cqw * var(--fs,1));letter-spacing:.14em;font-weight:500;line-height:1.1}
+  .time{font-size:calc(4.2cqw * var(--fs,1));letter-spacing:.3em;margin-top:2.2cqw;color:var(--olive)}
+  .venue{line-height:1.9}
+  .venue span{display:block}
+  .vl{font-size:calc(3.4cqw * var(--fs,1));letter-spacing:.22em;color:var(--olive)}
+  .vn{font-size:calc(5cqw * var(--fs,1));letter-spacing:.14em;font-weight:600;color:var(--ink)}
+  .vp{font-size:calc(3.4cqw * var(--fs,1));letter-spacing:.22em;color:var(--olive)}
+
+  html[lang=ar] .lead{font-size:calc(4.1cqw * var(--fs,1));line-height:1.9}
+  html[lang=ar] .names{font-weight:700}
+  html[lang=ar] .names span{font-size:calc(9.4cqw * var(--fs,1))}
+  html[lang=ar] .names em{font-size:calc(6.5cqw * var(--fs,1))}
+  html[lang=ar] .date{font-size:calc(9.6cqw * var(--fs,1));font-weight:700}
+  html[lang=ar] .time{font-size:calc(5.4cqw * var(--fs,1))}
+  html[lang=ar] .venue{line-height:1.7}
+  html[lang=ar] .vl,html[lang=ar] .vp{font-size:calc(4.4cqw * var(--fs,1))}
+  html[lang=ar] .vn{font-size:calc(6.4cqw * var(--fs,1));font-weight:700}
+  html[lang=ar] .btn{font-size:calc(4.2cqw * var(--fs,1))}
+
+  /* position of any text / button / image comes from CONFIG.layout (via --x / --y); size via --fs */
+  [data-el]{translate:var(--x,0) var(--y,0)}
+
+  .actions{display:flex;gap:3cqw;justify-content:center;flex-wrap:wrap}
+  .btn{
+    display:inline-block;text-decoration:none;cursor:pointer;background:none;
+    border:1px solid var(--ink);padding:calc(2.6cqw * var(--fs,1)) calc(5cqw * var(--fs,1));font-size:calc(3cqw * var(--fs,1));letter-spacing:.22em;font-weight:500;color:var(--ink);
+    transition:background .3s ease,color .3s ease;
+  }
+  .btn:hover,.btn:focus-visible{background:var(--ink);color:var(--ivory);outline:none}
+  .btn.solid{background:var(--ink);color:var(--ivory)}
+  .btn.solid:hover,.btn.solid:focus-visible{background:transparent;color:var(--ink)}
+
+  /* single orchestrated reveal, timed to start while the intro is still dissolving */
+  .rv{opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;
+      transition-delay:calc(var(--i,0) * 160ms + var(--dissolve) * .6)}
+  .stage.show .rv{opacity:1;transform:none}
+  .couple{opacity:0;transition:opacity 1.6s ease calc(var(--dissolve) * .6 + 700ms)}
+  .stage.show .couple{opacity:1}
+
+  /* ---------- Music toggle ---------- */
+  .music{
+    position:fixed;right:16px;bottom:16px;z-index:30;width:calc(44px * var(--ui-s,1));height:calc(44px * var(--ui-s,1));border-radius:50%;
+    background:rgba(247,243,234,.92);border:1px solid var(--ink);cursor:pointer;
+    display:none;align-items:center;justify-content:center;
+  }
+  .music.on{display:flex}
+  .music svg{width:calc(20px * var(--ui-s,1));height:calc(20px * var(--ui-s,1));stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .music .x{display:none}
+  .music.muted .wave{display:none}
+  .music.muted .x{display:block}
+  .music:focus-visible{outline:2px solid var(--olive);outline-offset:3px}
+
+  /* ---------- RSVP dialog ---------- */
+  dialog{
+    margin:auto;border:1px solid var(--ink);background:var(--ivory);color:var(--ink);
+    width:min(92vw,440px);max-height:92vh;overflow:auto;padding:34px 28px 30px;
+  }
+  dialog::backdrop{background:rgba(60,62,45,.45);backdrop-filter:blur(3px)}
+  dialog h2{font-size:22px;letter-spacing:.2em;font-weight:600;text-align:center}
+  dialog .sub{font-size:11px;letter-spacing:.24em;text-align:center;color:var(--olive);margin:10px 0 24px;line-height:1.9}
+  .close{position:absolute;top:10px;right:14px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink);line-height:1}
+  .field{margin-bottom:20px}
+  .field label,.field legend{display:block;font-size:11px;letter-spacing:.24em;color:var(--olive);margin-bottom:6px}
+  .field input[type=text],.field select,.field textarea{
+    width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);padding:8px 2px;
+    font-size:15px;letter-spacing:.06em;border-radius:0;outline:none;transition:border-color .25s;
+  }
+  .field textarea{resize:none;height:64px}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
+  fieldset{border:0}
+  .choice{display:flex;gap:10px}
+  .choice label{flex:1;margin:0;cursor:pointer}
+  .choice input{position:absolute;opacity:0;pointer-events:none}
+  .choice span{
+    display:block;text-align:center;border:1px solid var(--line);padding:11px 6px;font-size:11px;letter-spacing:.14em;
+    color:var(--ink);transition:all .25s;line-height:1.5
+  }
+  .choice input:checked + span{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+  .choice input:focus-visible + span{outline:2px solid var(--olive);outline-offset:2px}
+  .err{color:#8a3b2e;font-size:11px;letter-spacing:.12em;min-height:16px;text-align:center;margin-bottom:8px}
+  .submit{width:100%;padding:14px;font-size:13px;letter-spacing:.3em}
+  .thanks{text-align:center;padding:20px 0 6px}
+  .thanks p{font-size:13px;letter-spacing:.2em;line-height:2.1;margin-top:14px}
+
+  html[lang=ar] dialog h2{font-size:30px;font-weight:700}
+  html[lang=ar] dialog .sub{font-size:17px}
+  html[lang=ar] .field label,html[lang=ar] .field legend{font-size:16px}
+  html[lang=ar] .field input[type=text],html[lang=ar] .field select,html[lang=ar] .field textarea{font-size:19px}
+  html[lang=ar] .choice span{font-size:16px}
+  html[lang=ar] .err{font-size:15px}
+  html[lang=ar] .submit{font-size:19px}
+  html[lang=ar] .thanks p{font-size:19px;line-height:2}
+
+  /* ---------- Tuning panel (only with ?tune in the URL) ---------- */
+  .tune{
+    position:fixed;left:12px;bottom:12px;z-index:80;background:rgba(255,255,255,.95);border:1px solid #444;
+    padding:12px 14px;font:12px/1.6 system-ui,sans-serif;color:#222;width:280px;max-height:75vh;overflow:auto;direction:ltr;text-align:left
+  }
+  .tune label{display:block;margin-top:6px}
+  .tune input{width:100%}
+  .tune select{width:100%;margin-top:2px;padding:3px}
+  .tune button{font:inherit;padding:4px 9px;margin:8px 6px 0 0;cursor:pointer}
+  .tune .tnote{font-size:11px;color:#555;margin:5px 0;line-height:1.45}
+  .tune .rowin{display:flex;gap:8px;align-items:center}
+  .tune .rowin input[type=number]{width:70px;flex:none}
+  .tune .rowin input[type=range]{flex:1}
+  .tune .head{display:flex;justify-content:space-between;align-items:center}
+  .tune .head button{margin:0}
+  .tune.min .body{display:none}
+  .tuning [data-el]{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+  .tuning [data-el]:hover{outline:1px dashed #c0392b}
+  .tuning [data-el].sel{outline:2px solid #c0392b}
+  .tune textarea{width:100%;margin-top:8px;font:11px/1.4 ui-monospace,monospace;background:#eee;border:0;padding:6px;resize:vertical}
+
+  @media (prefers-reduced-motion:reduce){
+    .rv,.couple,.gate,.intro{transition-duration:.01s;transition-delay:0s}
+  }
+</style>
+</head>
+<body class="locked">
+
+<button class="lang" id="langBtn" type="button" aria-label="Change language">عربي</button>
+
+<!-- Loader + start gate -->
+<div class="gate" id="gate">
+  <div class="gate-inner" id="gateInner">
+    <img class="gate-logo" id="gateLogo" alt="Shimaa and Ahmed monogram">
+    <div class="slot">
+      <div class="loader" id="loader" aria-live="polite">
+        <p data-i18n="loading">LOADING</p>
+        <div class="bar"><i id="barFill"></i></div>
+        <div class="pct" id="pct">0%</div>
+      </div>
+      <div class="welcome" id="welcome">
+        <button class="open-btn" id="openBtn" type="button" data-i18n="open">OPEN INVITATION</button>
+        <div class="hint" data-i18n="hint">TAP TO BEGIN WITH MUSIC</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Animated intro (image1.gif) -->
+<div class="intro" id="intro"><img id="introImg" alt=""></div>
+
+<!-- Main invitation -->
+<main class="stage" id="stage">
+  <section class="card" id="card" aria-label="Wedding invitation">
+    <img class="couple" id="couple" alt="" aria-hidden="true">
+    <img class="couple" id="couple2" alt="" aria-hidden="true">
+    <div class="content">
+      <img class="logo rv" id="logo" data-el="logo" style="--i:0" alt="Shimaa and Ahmed monogram">
+
+      <div class="intro-block">
+        <p class="lead rv" data-el="leadTop" style="--i:1" data-i18n="leadTop">TOGETHER WITH THEIR FAMILIES</p>
+        <h1 class="names rv" style="--i:2">
+          <span data-el="name1" data-i18n="name1">Shimaa</span><em data-el="amp">&amp;</em><span data-el="name2" data-i18n="name2">Ahmed</span>
+        </h1>
+        <p class="lead rv" data-el="leadBottom" style="--i:3" data-i18n="leadBottom">INVITE YOU TO CELEBRATE THEIR WEDDING</p>
+      </div>
+
+      <div class="rule rv" style="--i:3"></div>
+
+      <div class="rv" style="--i:3">
+        <div class="date" data-el="date" data-i18n="date">6th January</div>
+        <div class="time" data-el="time" data-i18n="time">6:00 PM</div>
+      </div>
+
+      <div class="venue rv" style="--i:4">
+        <span class="vl" data-el="venueLabel" data-i18n="venueLabel">VENUE</span>
+        <span class="vn" data-el="venueName" data-i18n="venueName">Lucinda Hall</span>
+        <span class="vp" data-el="venuePlace" data-i18n="venuePlace">Dar-Diafa</span>
+      </div>
+
+      <div class="actions rv" style="--i:5">
+        <a class="btn" id="mapBtn" data-el="mapBtn" target="_blank" rel="noopener" data-i18n="location">VIEW LOCATION</a>
+        <button class="btn solid" id="rsvpBtn" data-el="rsvpBtn" type="button" data-i18n="rsvp">RSVP</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="music" id="music" type="button" aria-label="Toggle music" data-i18n-aria="music">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+    <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>
+    <path class="x" d="M17 9l5 6M22 9l-5 6"/>
+  </svg>
+</button>
+
+<!-- RSVP -->
+<dialog id="rsvp" aria-labelledby="rsvpTitle">
+  <button class="close" id="rsvpClose" type="button" aria-label="Close" data-i18n-aria="close">&times;</button>
+  <div id="rsvpFormWrap">
+    <h2 id="rsvpTitle" data-i18n="rsvpTitle">RSVP</h2>
+    <p class="sub" data-i18n="rsvpSub">KINDLY REPLY SO WE CAN<br>SAVE YOUR PLACE</p>
+    <form id="rsvpForm" novalidate>
+      <div class="field">
+        <label for="fName" data-i18n="fName">FULL NAME</label>
+        <input type="text" id="fName" name="name" autocomplete="name" required>
+      </div>
+      <fieldset class="field">
+        <legend data-i18n="fAttend">WILL YOU ATTEND?</legend>
+        <div class="choice">
+          <label><input type="radio" name="attendance" value="Joyfully accepts" checked><span data-i18n="accept">JOYFULLY<br>ACCEPT</span></label>
+          <label><input type="radio" name="attendance" value="Regretfully declines"><span data-i18n="decline">REGRETFULLY<br>DECLINE</span></label>
+        </div>
+      </fieldset>
+      <div class="field" id="guestsField">
+        <label for="fGuests" data-i18n="fGuests">NUMBER OF GUESTS</label>
+        <select id="fGuests" name="guests">
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fMsg" data-i18n="fMsg">A MESSAGE FOR THE COUPLE</label>
+        <textarea id="fMsg" name="message"></textarea>
+      </div>
+      <div class="err" id="rsvpErr" role="alert"></div>
+      <button class="btn solid submit" id="rsvpSubmit" type="submit" data-i18n="send">SEND REPLY</button>
+    </form>
+  </div>
+  <div class="thanks" id="rsvpThanks" hidden>
+    <h2 data-i18n="thanks">THANK YOU</h2>
+    <p id="thanksMsg"></p>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================
+   CONFIG  (edit these)
+   ========================================================= */
+const CONFIG = {
+  files: {
+    logo:  'Logo.png',
+    intro: 'image1.gif',
+    bg:    'image2.jpeg',
+    couple:'image3.gif',
+    couple2:'image4.gif',
+    music: 'music1.mp3'
+  },
+
+  defaultLang: 'en',      // 'en' or 'ar'  (a link can force it with ?lang=ar)
+
+  /* ----- FONT TYPE -----
+     Main font for all text in each language. Any Google Font name works (check the exact spelling at fonts.google.com).
+     Suggestions - English: Cinzel, Cinzel Decorative, Cormorant Garamond, Playfair Display, Marcellus, Italiana, Great Vibes, Allura
+                   Arabic : Amiri, Aref Ruqaa, Reem Kufi, El Messiri, Cairo, Tajawal, Scheherazade New, Markazi Text
+     You can also give ONE text its own font inside CONFIG.layout, e.g.  name1: { x:0, y:0, size:1, font:'Great Vibes' } */
+  fonts: {'en':'Cinzel Decorative','ar':'Amiri'},
+
+  /* ----- image1.gif intro ----- */
+  introMs: 3000,          // how long image1.gif plays before the dissolve starts
+  introFadeInMs: 900,     // fade from the loading screen into the intro
+  dissolveMs: 1500,       // DISSOLVE duration: intro fades away over the invitation (try 800 to 3000)
+
+  /* ----- image3.gif (bride & groom) ----- */
+  coupleBottom: 28.7,     // distance from the bottom, in % of card width. HIGHER = moves UP, LOWER = moves DOWN
+  coupleWidth: 64,        // size, in % of card width
+  coupleX: -0.5,          // move left (-) / right (+), in % of card width
+
+  /* ----- image4.gif (second animated item, same controls as image3.gif) -----
+     It starts in the same place as image3.gif; move it with these values or with the tuner. */
+  couple2Bottom: 305.5,   // HIGHER = moves UP, LOWER = moves DOWN
+  couple2Width: 41,
+  couple2X: -22.8,
+
+  /* ----- POSITION & FONT SIZE of every text / button on the card -----
+     x, y : move, in % of card width      (x: + right, - left  |  y: + down, - up)
+     size : font size multiplier          (1 = normal, 0.9 = 10% smaller, 1.2 = 20% bigger)
+     English and Arabic are separate, because Arabic text has different lengths.
+     EASIEST WAY: open  index.html?tune , click any text and drag it, use the panel,
+     then press "Copy settings" and paste the result over these lines.
+     Optional per item:  font:'Great Vibes'  (any Google Font)   and   spacing:0.1  (letter spacing in em; English only). */
+  layout: {
+    en: {
+      logo: { x:0, y:6.4, size:0.96 },
+      leadTop: { x:0, y:-1.4, size:1.04 },
+      name1: { x:-18.9, y:10.1, size:0.92, spacing:0.03 },
+      amp: { x:0, y:1.7, size:1 },
+      name2: { x:18.9, y:-6.9, size:0.92, spacing:0.03 },
+      leadBottom: { x:0, y:4.4, size:1.04 },
+      date: { x:-1.5, y:-7.5, size:0.74, font:'Cinzel Decorative', spacing:0.14 },
+      time: { x:-0.7, y:-4.9, size:1 },
+      venueLabel: { x:-0.2, y:-5.8, size:1 },
+      venueName: { x:0.5, y:-4.8, size:1 },
+      venuePlace: { x:0.2, y:-3.4, size:1 },
+      mapBtn: { x:0, y:-12.8, size:1 },
+      rsvpBtn: { x:0.2, y:-9.2, size:1 }
+    },
+    ar: {
+      logo: { x:0, y:0, size:1 },
+      leadTop: { x:0, y:0, size:1 },
+      name1: { x:0, y:0, size:1 },
+      amp: { x:0, y:0, size:1 },
+      name2: { x:0, y:0, size:1 },
+      leadBottom: { x:0, y:0, size:1 },
+      date: { x:0, y:0, size:1 },
+      time: { x:0, y:0, size:1 },
+      venueLabel: { x:0, y:0, size:1 },
+      venueName: { x:0, y:0, size:1 },
+      venuePlace: { x:0, y:0, size:1 },
+      mapBtn: { x:0, y:0, size:1 },
+      rsvpBtn: { x:0, y:0, size:1 }
+    }
+  },
+
+  /* floating buttons: scale (1 = original size), corner, and distance from that corner in px.
+     corner: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' */
+  langButton:  {"scale":0.8,"corner":"top-left","x":14,"y":14},   // the عربي / EN switch
+  musicButton: {"scale":1,"corner":"bottom-right","x":16,"y":16},
+
+  musicVolume: 0.7,
+  mapUrl: 'https://www.google.com/maps?q=3826+35M+نادي+الشرطة+دار+الضيافة,+Al+Hay+as+Sades,+Qesm+Than+Madinet+Nasr,+Cairo+Governorate+4433120&ftid=0x14583f0005aa75a3:0xdcfd98348f0e4423&entry=gps&shh=CAE&lucs=,94231188,100821559,100849095,100838877,121816461,100798797,100848087&g_ep=CAISEjI2LjUwLjEuMDM3NjU0Mjg2MBgAINeCAypFLDk0MjMxMTg4LDEwMDgyMTU1OSwxMDA4NDkwOTUsMTAwODM4ODc3LDEyMTgxNjQ2MSwxMDA3OTg3OTcsMTAwODQ4MDg3QgJFRw%3D%3D&skid=81409c9b-fc7b-4458-9668-eda5f884ad53&g_st=ic',
+
+  /* RSVP delivery. Use ONE of these (checked in this order):
+     1) rsvpEndpoint   : Google Apps Script web app URL (receives POST: name, attendance, guests, message, lang, sentAt)
+     2) whatsappNumber : digits only with country code, e.g. '2010XXXXXXXX' -> opens WhatsApp with a prefilled reply
+     3) email          : opens the guest's mail app with a prefilled reply                                              */
+  rsvpEndpoint: '',
+  whatsappNumber: '',
+  email: ''
+};
+
+/* Quick overrides from the URL, e.g.  index.html?lang=ar&couple=28&dissolve=2500  */
+const params = new URLSearchParams(location.search);
+if (params.get('couple')      !== null) CONFIG.coupleBottom = parseFloat(params.get('couple'));
+if (params.get('coupleWidth') !== null) CONFIG.coupleWidth  = parseFloat(params.get('coupleWidth'));
+if (params.get('dissolve')    !== null) CONFIG.dissolveMs   = parseFloat(params.get('dissolve'));
+if (params.get('intro')       !== null) CONFIG.introMs      = parseFloat(params.get('intro'));
+if (params.has('tune')) CONFIG.introMs = Math.min(CONFIG.introMs, 800);   // skip most of the intro while tuning
+if (params.get('lang') === 'ar' || params.get('lang') === 'en') CONFIG.defaultLang = params.get('lang');
+
+document.documentElement.style.setProperty('--intro-in', CONFIG.introFadeInMs + 'ms');
+document.documentElement.style.setProperty('--dissolve', CONFIG.dissolveMs + 'ms');
+
+/* =========================================================
+   Translations
+   ========================================================= */
+const I18N = {
+  en: {
+    loading:'LOADING', open:'OPEN INVITATION', hint:'TAP TO BEGIN WITH MUSIC',
+    leadTop:'TOGETHER WITH THEIR FAMILIES', leadBottom:'INVITE YOU TO CELEBRATE THEIR WEDDING',
+    name1:'Shimaa', name2:'Ahmed',
+    date:'6th January', time:'6:00 PM',
+    venueLabel:'VENUE', venueName:'Lucinda Hall', venuePlace:'Dar-Diafa',
+    location:'VIEW LOCATION', rsvp:'RSVP',
+    rsvpTitle:'RSVP', rsvpSub:'KINDLY REPLY SO WE CAN<br>SAVE YOUR PLACE',
+    fName:'FULL NAME', fAttend:'WILL YOU ATTEND?',
+    accept:'JOYFULLY<br>ACCEPT', decline:'REGRETFULLY<br>DECLINE',
+    fGuests:'NUMBER OF GUESTS', fMsg:'A MESSAGE FOR THE COUPLE',
+    send:'SEND REPLY', sending:'SENDING...', thanks:'THANK YOU',
+    errName:'PLEASE ENTER YOUR NAME', errSend:'COULD NOT SEND. PLEASE TRY AGAIN',
+    music:'Toggle music', close:'Close',
+    langBtn:'عربي', docTitle:'Shimaa & Ahmed | Wedding Invitation',
+    thanksYes: n => 'WE CANNOT WAIT TO CELEBRATE WITH YOU, ' + n.toUpperCase(),
+    thanksNo:  n => 'WE WILL MISS YOU, ' + n.toUpperCase() + '. THANK YOU FOR LETTING US KNOW',
+    wa: (d, att) => 'Wedding RSVP\nName: ' + d.name + '\nReply: ' + d.attendance +
+        (att ? '\nGuests: ' + d.guests : '') + (d.message ? '\nMessage: ' + d.message : ''),
+    mailSubject: n => 'Wedding RSVP - ' + n,
+    num: n => String(n)
+  },
+  ar: {
+    loading:'جارٍ التحميل', open:'افتح الدعوة', hint:'اضغط للبدء مع الموسيقى',
+    leadTop:'تتشرف أسرتا العروسين', leadBottom:'بدعوتكم لحضور حفل زفافهما',
+    name1:'شيماء', name2:'أحمد',
+    date:'٦ يناير', time:'٦:٠٠ مساءً',
+    venueLabel:'المكان', venueName:'قاعة لوسيندا', venuePlace:'دار الضيافة',
+    location:'الموقع على الخريطة', rsvp:'تأكيد الحضور',
+    rsvpTitle:'تأكيد الحضور', rsvpSub:'يرجى التكرم بالرد<br>لنحجز لكم مكانكم',
+    fName:'الاسم بالكامل', fAttend:'هل ستتشرفون بالحضور؟',
+    accept:'أقبل<br>بسعادة', decline:'أعتذر<br>عن الحضور',
+    fGuests:'عدد الحضور', fMsg:'رسالة للعروسين',
+    send:'إرسال الرد', sending:'جارٍ الإرسال...', thanks:'شكرًا لكم',
+    errName:'من فضلك اكتب اسمك', errSend:'تعذر الإرسال، حاول مرة أخرى',
+    music:'تشغيل / إيقاف الموسيقى', close:'إغلاق',
+    langBtn:'EN', docTitle:'شيماء وأحمد | دعوة زفاف',
+    thanksYes: n => 'ننتظرك بكل حب يا ' + n + '، فحضورك يكمل فرحتنا',
+    thanksNo:  n => 'سنفتقدك يا ' + n + '، شكرًا لإخبارنا',
+    wa: (d, att) => 'تأكيد حضور حفل الزفاف\nالاسم: ' + d.name + '\nالرد: ' + (att ? 'أقبل بسعادة' : 'أعتذر عن الحضور') +
+        (att ? '\nعدد الحضور: ' + d.guests : '') + (d.message ? '\nالرسالة: ' + d.message : ''),
+    mailSubject: n => 'تأكيد حضور حفل الزفاف - ' + n,
+    num: n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])
+  }
+};
+let lang = CONFIG.defaultLang;
+const t = k => I18N[lang][k];
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const blobs = {};          // key -> Blob (when fetch works)
+const natural = {};        // key -> {w,h}
+
+/* A fresh URL each time guarantees a GIF starts from its first frame. */
+function freshUrl(key){
+  if (blobs[key]) return URL.createObjectURL(blobs[key]);
+  const p = CONFIG.files[key];
+  return p + (location.protocol === 'file:' ? '?r=' + Date.now() : '');
+}
+
+function loadImage(key){
+  const src = CONFIG.files[key];
+  return fetch(src)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { blobs[key] = b; return probe(URL.createObjectURL(b), key); })
+    .catch(() => probe(src, key));            // e.g. opened from file://
+}
+function probe(url, key){
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      natural[key] = {w: im.naturalWidth, h: im.naturalHeight};
+      (im.decode ? im.decode().catch(()=>{}) : Promise.resolve()).then(res);
+    };
+    im.onerror = () => res();                 // never block the loader on one missing file
+    im.src = url;
+  });
+}
+
+const audio = new Audio();
+audio.loop = true; audio.preload = 'auto'; audio.volume = CONFIG.musicVolume;
+function loadAudio(){
+  return new Promise(res => {
+    let done = false;
+    const fin = () => { if (!done){ done = true; res(); } };
+    audio.addEventListener('canplaythrough', fin, {once:true});
+    audio.addEventListener('error', fin, {once:true});
+    setTimeout(fin, 12000);                   // safety net for slow connections
+    audio.src = CONFIG.files.music;
+    audio.load();
+  });
+}
+const FONT_CATALOG = {
+  en: [['Cinzel','wght@400;500;600'], ['Cinzel Decorative','wght@400;700'], ['Cormorant Garamond','wght@400;500;600;700'],
+       ['Cormorant SC','wght@400;500;600;700'], ['Playfair Display','wght@400;500;600;700'], ['Bodoni Moda','wght@400;500;600;700'],
+       ['Marcellus',''], ['Italiana',''], ['Tangerine','wght@400;700'], ['Great Vibes',''], ['Allura',''], ['Parisienne',''], ['Pinyon Script','']],
+  ar: [['Amiri','wght@400;700'], ['Aref Ruqaa','wght@400;700'], ['Reem Kufi','wght@400;500;600;700'], ['El Messiri','wght@400;500;600;700'],
+       ['Cairo','wght@400;500;600;700'], ['Tajawal','wght@400;500;700'], ['Scheherazade New','wght@400;700'], ['Markazi Text','wght@400;500;600;700'],
+       ['Noto Naskh Arabic','wght@400;500;600;700'], ['Harmattan','wght@400;500;600;700']]
+};
+const FONT_SPECS = Object.fromEntries([...FONT_CATALOG.en, ...FONT_CATALOG.ar]);
+const fontLinks = { 'Cinzel': Promise.resolve(), 'Cinzel Decorative': Promise.resolve(), 'Amiri': Promise.resolve() };   // already linked in <head>
+function ensureFont(name){
+  if (!name) return Promise.resolve();
+  if (fontLinks[name]) return fontLinks[name];
+  const spec = FONT_SPECS[name];
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + (spec ? ':' + spec : '') + '&display=swap';
+  return fontLinks[name] = new Promise(res => { l.onload = res; l.onerror = res; document.head.appendChild(l); });
+}
+function usedFonts(){
+  const set = new Set([CONFIG.fonts.en, CONFIG.fonts.ar]);
+  Object.values(CONFIG.layout).forEach(L => Object.values(L).forEach(c => { if (c.font) set.add(c.font); }));
+  return [...set];
+}
+function loadFont(){
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  const jobs = usedFonts().map(n => ensureFont(n).then(() => Promise.all(
+    ['400','600','700'].map(w => document.fonts.load(w + ' 16px "' + n + '"', 'Aa شيماء'))
+  )));
+  return Promise.race([Promise.all(jobs), wait(6000)]).catch(()=>{});
+}
+
+/* =========================================================
+   Apply layout settings
+   ========================================================= */
+function applyLayout(){
+  const L = CONFIG.layout[lang] || {};
+  document.querySelectorAll('[data-el]').forEach(el => {
+    const c = L[el.dataset.el] || {x:0, y:0, size:1};
+    el.style.setProperty('--x', c.x + 'cqw');
+    el.style.setProperty('--y', c.y + 'cqw');
+    el.style.setProperty('--fs', c.size);
+    if (c.font){ ensureFont(c.font); el.style.fontFamily = "'" + c.font + "', 'Amiri', 'Cinzel', serif"; } else el.style.fontFamily = '';
+    el.style.letterSpacing = (c.spacing != null) ? c.spacing + 'em' : '';
+  });
+}
+function applyCouple(){
+  [['couple','coupleBottom','coupleWidth','coupleX'], ['couple2','couple2Bottom','couple2Width','couple2X']].forEach(([id,kb,kw,kx]) => {
+    const el = $(id);
+    el.style.setProperty('--cb', CONFIG[kb] + 'cqw');
+    el.style.setProperty('--cw', CONFIG[kw] + '%');
+    el.style.setProperty('--cx', CONFIG[kx] + 'cqw');
+  });
+}
+function applyFixed(el, c){
+  el.style.setProperty('--ui-s', c.scale);
+  const [v, h] = c.corner.split('-');
+  el.style.top = el.style.bottom = el.style.left = el.style.right = 'auto';
+  el.style[v] = c.y + 'px';
+  el.style[h] = c.x + 'px';
+}
+function applyAll(){
+  ensureFont(CONFIG.fonts.en); ensureFont(CONFIG.fonts.ar);
+  document.documentElement.style.setProperty('--font-en', "'" + CONFIG.fonts.en + "'");
+  document.documentElement.style.setProperty('--font-ar', "'" + CONFIG.fonts.ar + "'");
+  applyLayout(); applyCouple();
+  applyFixed($('langBtn'), CONFIG.langButton);
+  applyFixed($('music'), CONFIG.musicButton);
+}
+
+/* =========================================================
+   Language
+   ========================================================= */
+let thanksState = null;
+function applyLang(l){
+  lang = l;
+  const d = I18N[l];
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.title = d.docTitle;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = d[el.dataset.i18n];
+    if (typeof v === 'string') el.innerHTML = v;
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', d[el.dataset.i18nAria]));
+  $('langBtn').textContent = d.langBtn;
+  $('langBtn').setAttribute('lang', l === 'ar' ? 'en' : 'ar');
+  if (thanksState) renderThanks();
+  updatePct();
+  applyLayout();
+  if (window.__tuneRefresh) window.__tuneRefresh();
+}
+$('langBtn').addEventListener('click', () => applyLang(lang === 'en' ? 'ar' : 'en'));
+
+/* =========================================================
+   Loading screen: logo first, then everything else with a smooth bar
+   ========================================================= */
+const gl = $('gateLogo');
+const revealGate = () => $('gateInner').classList.add('in');
+gl.addEventListener('load', revealGate);
+gl.addEventListener('error', revealGate);
+setTimeout(revealGate, 1500);
+gl.src = CONFIG.files.logo;
+if (gl.complete && gl.naturalWidth) revealGate();
+
+const tasks = [
+  loadImage('logo'), loadImage('intro'), loadImage('bg'), loadImage('couple'), loadImage('couple2'),
+  loadAudio(), loadFont()
+];
+let finished = 0;
+tasks.forEach(t => t.then(() => finished++));
+
+const fill = $('barFill'), pct = $('pct');
+let shown = 0, complete = false;
+function updatePct(){ pct.textContent = I18N[lang].num(Math.round(shown * 100)) + '%'; }
+(function tick(){
+  const target = finished / tasks.length;
+  shown += (target - shown) * 0.1;
+  if (target === 1 && shown > 0.995) shown = 1;
+  fill.style.transform = 'scaleX(' + shown + ')';
+  updatePct();
+  if (shown >= 1 && !complete){ complete = true; onReady(); return; }
+  requestAnimationFrame(tick);
+})();
+
+function onReady(){
+  const card = $('card');
+  const bgUrl = blobs.bg ? URL.createObjectURL(blobs.bg) : CONFIG.files.bg;
+  card.style.backgroundImage = 'url("' + bgUrl + '")';
+  if (natural.bg) card.style.setProperty('--ratio', natural.bg.w + '/' + natural.bg.h);
+
+  $('logo').src = blobs.logo ? URL.createObjectURL(blobs.logo) : CONFIG.files.logo;
+  $('mapBtn').href = CONFIG.mapUrl;
+
+  setTimeout(() => {
+    $('loader').classList.add('done');
+    $('welcome').classList.add('ready');
+    $('openBtn').focus({preventScroll:true});
+  }, 450);
+}
+
+/* =========================================================
+   Open: music -> intro GIF -> dissolve into the invitation
+   ========================================================= */
+let musicOn = false, started = false;
+$('openBtn').addEventListener('click', async () => {
+  if (started) return; started = true;
+  startMusic();
+
+  const intro = $('intro'), introImg = $('introImg');
+  introImg.src = freshUrl('intro');
+  try { await introImg.decode(); } catch(e){}
+
+  $('langBtn').hidden = true;
+  intro.style.transitionDuration = CONFIG.introFadeInMs + 'ms';
+  $('gate').classList.add('hide');
+  intro.classList.add('on');
+  await wait(CONFIG.introMs);
+
+  // DISSOLVE: the invitation appears instantly underneath, the intro fades away on top of it
+  $('couple').src = freshUrl('couple');
+  try { await $('couple').decode(); } catch(e){}
+  const c2 = $('couple2');
+  if (natural.couple2){ c2.src = freshUrl('couple2'); try { await c2.decode(); } catch(e){} }
+  else c2.style.display = 'none';          // image4.gif not found: hide it instead of showing a broken icon
+  document.body.classList.remove('locked');
+  window.scrollTo(0, 0);
+  intro.style.transitionDuration = CONFIG.dissolveMs + 'ms';
+  $('stage').classList.add('show');
+  intro.classList.remove('on');
+  $('music').classList.add('on');
+  $('langBtn').hidden = false;
+  if (params.has('tune')) buildTuner();
+  setTimeout(() => { intro.remove(); $('gate').remove(); }, CONFIG.dissolveMs + 300);
+});
+
+/* =========================================================
+   Music
+   ========================================================= */
+function startMusic(){
+  const p = audio.play();
+  if (p && p.then) p.then(() => { musicOn = true; syncMusicBtn(); }).catch(() => { musicOn = false; syncMusicBtn(); });
+}
+function syncMusicBtn(){ $('music').classList.toggle('muted', !musicOn); }
+$('music').addEventListener('click', () => {
+  if (audio.paused){ startMusic(); } else { audio.pause(); musicOn = false; syncMusicBtn(); }
+});
+let resumeAfterHidden = false;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ resumeAfterHidden = !audio.paused; audio.pause(); }
+  else if (resumeAfterHidden){ audio.play().catch(()=>{}); }
+});
+
+/* =========================================================
+   RSVP
+   ========================================================= */
+const dlg = $('rsvp'), form = $('rsvpForm'), err = $('rsvpErr');
+$('rsvpBtn').addEventListener('click', () => { dlg.showModal(); setTimeout(() => $('fName').focus(), 50); });
+$('rsvpClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+form.addEventListener('change', e => {
+  if (e.target.name === 'attendance')
+    $('guestsField').style.display = e.target.value.startsWith('Joyfully') ? '' : 'none';
+});
+
+function renderThanks(){
+  $('thanksMsg').textContent = thanksState.attending ? t('thanksYes')(thanksState.name) : t('thanksNo')(thanksState.name);
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  err.textContent = '';
+  const data = Object.fromEntries(new FormData(form));
+  data.name = (data.name || '').trim();
+  if (!data.name){ err.textContent = t('errName'); $('fName').focus(); return; }
+  const attending = data.attendance.startsWith('Joyfully');
+  if (!attending) data.guests = '0';
+  data.lang = lang;
+  data.sentAt = new Date().toISOString();
+
+  const btn = $('rsvpSubmit'); btn.disabled = true; btn.textContent = t('sending');
+  let ok = true;
+
+  try{
+    if (CONFIG.rsvpEndpoint){
+      await fetch(CONFIG.rsvpEndpoint, { method:'POST', mode:'no-cors', body:new URLSearchParams(data) });
+    } else {
+      const text = t('wa')(data, attending);
+      if (CONFIG.whatsappNumber){
+        window.open('https://wa.me/' + CONFIG.whatsappNumber + '?text=' + encodeURIComponent(text), '_blank');
+      } else if (CONFIG.email){
+        location.href = 'mailto:' + CONFIG.email + '?subject=' + encodeURIComponent(t('mailSubject')(data.name)) + '&body=' + encodeURIComponent(text);
+      } else {
+        console.warn('RSVP not delivered anywhere: set rsvpEndpoint, whatsappNumber or email in CONFIG.');
+      }
+    }
+  } catch(ex){ ok = false; }
+
+  btn.disabled = false; btn.textContent = t('send');
+  if (!ok){ err.textContent = t('errSend'); return; }
+
+  thanksState = { name: data.name, attending };
+  renderThanks();
+  $('rsvpFormWrap').hidden = true;
+  $('rsvpThanks').hidden = false;
+});
+
+/* =========================================================
+   Live tuner: open index.html?tune
+   - click any text / button on the card to select it, drag to move it
+   - arrow keys nudge (Shift = bigger steps), + / - change the font size
+   - switch language with the button to tune Arabic separately
+   - "Copy settings" gives you the lines to paste into CONFIG
+   ========================================================= */
+function buildTuner(){
+  const labels = {
+    logo:'Logo', leadTop:'Line above the names', leadBottom:'Line below the names', name1:'Bride name', amp:'Ampersand (&)', name2:'Groom name',
+    date:'Date', time:'Time', venueLabel:'Word "Venue"', venueName:'Venue name', venuePlace:'Venue place',
+    mapBtn:'View Location button', rsvpBtn:'RSVP button',
+    couple:'image3.gif (couple)', couple2:'image4.gif', langButton:'Language button', musicButton:'Music button'
+  };
+  const DEF = {x:0, y:0, size:1};
+  const GK = { couple:['coupleBottom','coupleWidth','coupleX'], couple2:['couple2Bottom','couple2Width','couple2X'] };
+  const isGif = n => n in GK;
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const snap = clone({ layout: CONFIG.layout, ...Object.fromEntries(Object.values(GK).flat().map(k => [k, CONFIG[k]])),
+                       langButton: CONFIG.langButton, musicButton: CONFIG.musicButton });
+  const card = $('card');
+  let sel = 'name1';
+  document.body.classList.add('tuning');
+
+  const box = document.createElement('div');
+  box.className = 'tune';
+  box.innerHTML =
+    '<div class="head"><b>Layout tuner</b><button type="button" id="tMin">hide</button></div>' +
+    '<div class="body">' +
+      '<div class="tnote" id="tLang"></div>' +
+      '<div class="tnote">Click a text or button on the card and drag it. Arrow keys nudge it (Shift = faster). + / &minus; change the font size. For image3 / image4: pick it in the list, then drag on an empty part of the card (arrows and + / &minus; work too).</div>' +
+      '<label>Main font <span id="tGL"></span><select id="tGlobal"></select></label>' +
+      '<label>Item <select id="tEl">' + Object.entries(labels).map(([k,v]) => '<option value="' + k + '">' + v + '</option>').join('') + '</select></label>' +
+      '<div id="tRows"></div>' +
+      '<button type="button" id="tReset">Reset this item</button><button type="button" id="tCopy">Copy settings</button>' +
+      '<textarea id="tOut" readonly rows="9"></textarea>' +
+    '</div>';
+  document.body.appendChild(box);
+  const q = s => box.querySelector(s);
+
+  const isLayout = n => !isGif(n) && !['langButton','musicButton'].includes(n);
+  const cur = n => { const L = CONFIG.layout[lang]; return L[n] || (L[n] = clone(DEF)); };
+  const fieldsFor = n => {
+    if (isGif(n)) return { obj: CONFIG, f: [[GK[n][0],'Move up / down (higher = up)',-40,130,.5], [GK[n][2],'Move left / right',-60,60,.5], [GK[n][1],'Width (%)',20,130,1]] };
+    if (!isLayout(n))   return { obj: CONFIG[n], f: [['scale','Size',.4,2,.02], ['x','Distance from side (px)',0,160,1], ['y','Distance from edge (px)',0,160,1]] };
+    return { obj: cur(n), f: [['x','Move left / right',-40,40,.5], ['y','Move up / down',-60,60,.5], ['size','Font size (1 = normal)',.4,2.5,.02]] };
+  };
+  const r2 = v => Math.round(v * 100) / 100;
+
+  const out = () => {
+    const fmt = o => '{ x:' + o.x + ', y:' + o.y + ', size:' + o.size + (o.font ? ", font:'" + o.font + "'" : '') + (o.spacing != null ? ', spacing:' + o.spacing : '') + ' }';
+    const blk = L => Object.entries(CONFIG.layout[L]).map(([k,v]) => '      ' + k + ': ' + fmt(v)).join(',\n');
+    q('#tOut').value =
+      'fonts: ' + JSON.stringify(CONFIG.fonts).replace(/"/g, "'") + ',\n' +
+      Object.values(GK).flat().map(k => k + ': ' + CONFIG[k] + ',\n').join('') +
+      'langButton: ' + JSON.stringify(CONFIG.langButton) + ',\nmusicButton: ' + JSON.stringify(CONFIG.musicButton) + ',\n' +
+      'layout: {\n    en: {\n' + blk('en') + '\n    },\n    ar: {\n' + blk('ar') + '\n    }\n  },';
+  };
+
+  const optionsHtml = (current, withDefault) => {
+    const list = FONT_CATALOG[lang].map(f => f[0]);
+    if (current && !list.includes(current)) list.push(current);
+    return (withDefault ? '<option value="">Default (main font)</option>' : '') +
+           list.map(n => '<option' + (n === current ? ' selected' : '') + '>' + n + '</option>').join('');
+  };
+  q('#tGlobal').addEventListener('change', e => { CONFIG.fonts[lang] = e.target.value; ensureFont(e.target.value); applyAll(); out(); });
+
+  let inputs = {};
+  const render = () => {
+    q('#tGL').textContent = '(' + (lang === 'ar' ? 'Arabic' : 'English') + ')';
+    q('#tGlobal').innerHTML = optionsHtml(CONFIG.fonts[lang], false);
+    q('#tLang').textContent = 'Editing: ' + (lang === 'ar' ? 'ARABIC' : 'ENGLISH') + (isLayout(sel) ? ' layout. Use the language button to switch.' : ' (same for both languages).');
+    const { obj, f } = fieldsFor(sel);
+    const rows = q('#tRows'); rows.innerHTML = ''; inputs = {};
+    f.forEach(([key, label, min, max, step]) => {
+      const l = document.createElement('label');
+      l.innerHTML = label + '<div class="rowin"><input type="range" min="' + min + '" max="' + max + '" step="' + step + '"><input type="number" step="' + step + '"></div>';
+      const rg = l.querySelector('[type=range]'), nm = l.querySelector('[type=number]');
+      rg.value = nm.value = obj[key];
+      const set = v => { if (isNaN(v)) return; obj[key] = r2(v); rg.value = nm.value = obj[key]; applyAll(); out(); };
+      rg.addEventListener('input', () => set(parseFloat(rg.value)));
+      nm.addEventListener('change', () => set(parseFloat(nm.value)));
+      inputs[key] = [rg, nm];
+      rows.appendChild(l);
+    });
+
+    if (isLayout(sel)){
+      const c = cur(sel);
+      const fl = document.createElement('label');
+      fl.innerHTML = 'Font type for this item<select>' + optionsHtml(c.font || '', true) + '</select>';
+      fl.querySelector('select').addEventListener('change', ev => {
+        const v = ev.target.value;
+        if (v){ c.font = v; ensureFont(v); } else delete c.font;
+        applyAll(); out();
+      });
+      rows.appendChild(fl);
+
+      if (lang !== 'ar'){            // letter spacing breaks Arabic joining, so it is English only
+        const el = document.querySelector('[data-el="' + sel + '"]');
+        let cur0 = c.spacing;
+        if (cur0 == null){ const cs = getComputedStyle(el); cur0 = parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize); if (isNaN(cur0)) cur0 = 0; cur0 = r2(cur0); }
+        const sl = document.createElement('label');
+        sl.innerHTML = 'Letter spacing (em)<div class="rowin"><input type="range" min="-0.05" max="0.8" step="0.01"><input type="number" step="0.01"></div>';
+        const rg = sl.querySelector('[type=range]'), nm = sl.querySelector('[type=number]');
+        rg.value = nm.value = cur0;
+        const set = v => { if (isNaN(v)) return; c.spacing = r2(v); rg.value = nm.value = c.spacing; applyAll(); out(); };
+        rg.addEventListener('input', () => set(parseFloat(rg.value)));
+        nm.addEventListener('change', () => set(parseFloat(nm.value)));
+        rows.appendChild(sl);
+      }
+    }
+  };
+  const syncRows = () => { const { obj } = fieldsFor(sel); Object.entries(inputs).forEach(([k,[rg,nm]]) => { rg.value = nm.value = obj[k]; }); };
+
+  const select = n => {
+    sel = n; q('#tEl').value = n;
+    document.querySelectorAll('[data-el].sel').forEach(e => e.classList.remove('sel'));
+    const el = document.querySelector('[data-el="' + n + '"]'); if (el) el.classList.add('sel');
+    render(); out();
+  };
+  window.__tuneRefresh = () => select(sel);
+
+  q('#tEl').addEventListener('change', e => select(e.target.value));
+  q('#tMin').addEventListener('click', () => { box.classList.toggle('min'); q('#tMin').textContent = box.classList.contains('min') ? 'show' : 'hide'; });
+  q('#tReset').addEventListener('click', () => {
+    if (isLayout(sel)) CONFIG.layout[lang][sel] = clone(snap.layout[lang][sel] || DEF);
+    else if (isGif(sel)) GK[sel].forEach(k => { CONFIG[k] = snap[k]; });
+    else Object.assign(CONFIG[sel], snap[sel]);
+    applyAll(); render(); out();
+  });
+  q('#tCopy').addEventListener('click', async () => {
+    const txt = q('#tOut').value;
+    try { await navigator.clipboard.writeText(txt); } catch(e){ q('#tOut').select(); document.execCommand('copy'); }
+    q('#tCopy').textContent = 'Copied!'; setTimeout(() => q('#tCopy').textContent = 'Copy settings', 1400);
+  });
+
+  // block the real buttons / links while tuning
+  card.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); }, true);
+
+  // click + drag
+  card.addEventListener('pointerdown', e => {
+    const el = e.target.closest('[data-el]');
+    if (!el && isGif(sel)){            // drag the selected gif by grabbing an empty part of the card
+      e.preventDefault();
+      const [kb, , kx] = GK[sel], w = card.getBoundingClientRect().width;
+      const sx = e.clientX, sy = e.clientY, ob = CONFIG[kb], ox = CONFIG[kx];
+      card.setPointerCapture(e.pointerId);
+      const mv = ev => {
+        CONFIG[kx] = Math.round((ox + (ev.clientX - sx) / w * 100) * 10) / 10;
+        CONFIG[kb] = Math.round((ob - (ev.clientY - sy) / w * 100) * 10) / 10;
+        applyAll(); syncRows(); out();
+      };
+      const fin = () => { card.removeEventListener('pointermove', mv); card.removeEventListener('pointerup', fin); };
+      card.addEventListener('pointermove', mv); card.addEventListener('pointerup', fin);
+      return;
+    }
+    if (!el || !isLayout(el.dataset.el)) return;
+    e.preventDefault();
+    select(el.dataset.el);
+    const c = cur(sel), w = card.getBoundingClientRect().width;
+    const sx = e.clientX, sy = e.clientY, ox = c.x, oy = c.y;
+    el.setPointerCapture(e.pointerId);
+    const move = ev => {
+      c.x = Math.round((ox + (ev.clientX - sx) / w * 100) * 10) / 10;
+      c.y = Math.round((oy + (ev.clientY - sy) / w * 100) * 10) / 10;
+      applyAll(); syncRows(); out();
+    };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+  });
+
+  // keyboard: arrows move, + / - resize
+  window.addEventListener('keydown', e => {
+    if (!(isLayout(sel) || isGif(sel)) || dlg.open || /INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) return;
+    const step = e.shiftKey ? 2 : 0.5;
+    if (isGif(sel)){
+      const [kb, kw, kx] = GK[sel];
+      let u = true;
+      if (e.key === 'ArrowLeft') CONFIG[kx] = r2(CONFIG[kx] - step);
+      else if (e.key === 'ArrowRight') CONFIG[kx] = r2(CONFIG[kx] + step);
+      else if (e.key === 'ArrowUp') CONFIG[kb] = r2(CONFIG[kb] + step);
+      else if (e.key === 'ArrowDown') CONFIG[kb] = r2(CONFIG[kb] - step);
+      else if (e.key === '+' || e.key === '=') CONFIG[kw] = r2(CONFIG[kw] + 1);
+      else if (e.key === '-' || e.key === '_') CONFIG[kw] = r2(CONFIG[kw] - 1);
+      else u = false;
+      if (u){ e.preventDefault(); applyAll(); syncRows(); out(); }
+      return;
+    }
+    const c = cur(sel);
+    let used = true;
+    if (e.key === 'ArrowLeft') c.x = r2(c.x - step);
+    else if (e.key === 'ArrowRight') c.x = r2(c.x + step);
+    else if (e.key === 'ArrowUp') c.y = r2(c.y - step);
+    else if (e.key === 'ArrowDown') c.y = r2(c.y + step);
+    else if (e.key === '+' || e.key === '=') c.size = r2(c.size + 0.02);
+    else if (e.key === '-' || e.key === '_') c.size = r2(Math.max(.2, c.size - 0.02));
+    else used = false;
+    if (used){ e.preventDefault(); applyAll(); syncRows(); out(); }
+  });
+
+  select(sel);
+}
+
+applyAll();
+applyLang(lang);
+</script>
+</body>
+</html>
