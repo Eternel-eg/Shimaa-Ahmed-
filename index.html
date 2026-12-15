@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ahmed  &amp; Shimaa | Wedding Invitation</title>
+<title>Ahmed &amp; Shimaa | Wedding Invitation</title>
 <meta name="theme-color" content="#ece7dc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,10 +122,13 @@
   .logo{width:calc(34cqw * var(--fs,1));height:auto}
   .lead{font-size:calc(3.1cqw * var(--fs,1));letter-spacing:.28em;line-height:2;color:var(--olive);font-weight:500}
   .intro-block{display:flex;flex-direction:column;align-items:center;gap:2.5cqw}
-  .names{font-weight:600;color:var(--ink);line-height:1.25}
-  .names span{display:block;font-size:calc(7.4cqw * var(--fs,1));letter-spacing:.1em}
-  .names small{display:block;font-size:0.52em;letter-spacing:.18em;font-weight:500;margin-top:0.15em;color:var(--olive)}
-  .names em{display:block;font-style:normal;font-size:calc(5cqw * var(--fs,1));margin:1cqw 0;color:var(--sage);font-weight:400}
+  .names{
+    font-weight:600;color:var(--ink);line-height:1.25;
+    display:flex;align-items:center;justify-content:center;gap:2.6cqw;white-space:nowrap;
+  }
+  .names span{display:block;font-size:calc(5.6cqw * var(--fs,1));letter-spacing:.08em}
+  .names small{display:block;font-size:0.54em;letter-spacing:.16em;font-weight:500;margin-top:0.15em;color:var(--olive)}
+  .names em{display:block;font-style:normal;font-size:calc(4.4cqw * var(--fs,1));color:var(--sage);font-weight:400}
   .rule{width:14cqw;height:1px;background:var(--line);margin:0 auto}
   .date{font-size:calc(8cqw * var(--fs,1));letter-spacing:.14em;font-weight:500;line-height:1.1}
   .time{font-size:calc(4.2cqw * var(--fs,1));letter-spacing:.3em;margin-top:2.2cqw;color:var(--olive)}
@@ -136,9 +139,9 @@
   .vp{font-size:calc(3.4cqw * var(--fs,1));letter-spacing:.22em;color:var(--olive)}
 
   html[lang=ar] .lead{font-size:calc(4.1cqw * var(--fs,1));line-height:1.9}
-  html[lang=ar] .names{font-weight:700}
-  html[lang=ar] .names span{font-size:calc(9.4cqw * var(--fs,1))}
-  html[lang=ar] .names em{font-size:calc(6.5cqw * var(--fs,1))}
+  html[lang=ar] .names{font-weight:700;gap:3.2cqw}
+  html[lang=ar] .names span{font-size:calc(7.6cqw * var(--fs,1))}
+  html[lang=ar] .names em{font-size:calc(5.6cqw * var(--fs,1))}
   html[lang=ar] .date{font-size:calc(9.6cqw * var(--fs,1));font-weight:700}
   html[lang=ar] .time{font-size:calc(5.4cqw * var(--fs,1))}
   html[lang=ar] .venue{line-height:1.7}
@@ -404,9 +407,9 @@ const CONFIG = {
     en: {
       logo: { x:0, y:6.4, size:0.96 },
       leadTop: { x:0, y:-1.4, size:1.04 },
-      name1: { x:-18.9, y:10.1, size:0.92, spacing:0.03 },
-      amp: { x:0, y:1.7, size:1 },
-      name2: { x:18.9, y:-6.9, size:0.92, spacing:0.03 },
+      name1: { x:0, y:0, size:0.96, spacing:0.03 },
+      amp: { x:0, y:0, size:1 },
+      name2: { x:0, y:0, size:0.96, spacing:0.03 },
       leadBottom: { x:0, y:4.4, size:1.04 },
       date: { x:-1.5, y:-7.5, size:0.74, font:'Cinzel Decorative', spacing:0.14 },
       time: { x:-0.7, y:-4.9, size:1 },
@@ -471,7 +474,7 @@ const I18N = {
     leadTop:'TOGETHER WITH THEIR FAMILIES', leadBottom:'INVITE YOU TO CELEBRATE THEIR WEDDING',
     name1:'Ahmed<small>Farouk</small>', name2:'Shimaa<small>Sayed</small>',
     date:'6th January', time:'6:00 PM',
-    venueLabel:'VENUE', venueName:'Lucinda Hall', venuePlace:'Dar-Diafa',
+    venueLabel:'VENUE', venueName:'Lucinda Hall', venuePlace:'Dar-Diafa [Police Officers Club]',
     location:'VIEW LOCATION', rsvp:'RSVP',
     rsvpTitle:'RSVP', rsvpSub:'KINDLY REPLY SO WE CAN<br>SAVE YOUR PLACE',
     fName:'FULL NAME', fAttend:'WILL YOU ATTEND?',
@@ -493,7 +496,7 @@ const I18N = {
     leadTop:'تتشرف أسرتا العروسين', leadBottom:'بدعوتكم لحضور حفل زفافهما',
     name1:'شيماء<small>سيد</small>', name2:'أحمد<small>فاروق</small>',
     date:'٦ يناير', time:'٦:٠٠ مساءً',
-    venueLabel:'المكان', venueName:'قاعة لوسيندا', venuePlace:'دار الضيافة - نادي الشرطة ',
+    venueLabel:'المكان', venueName:'قاعة لوسيندا', venuePlace:'دار الضيافة - نادي الشرطة',
     location:'الموقع على الخريطة', rsvp:'تأكيد الحضور',
     rsvpTitle:'تأكيد الحضور', rsvpSub:'يرجى التكرم بالرد<br>لنحجز لكم مكانكم',
     fName:'الاسم بالكامل', fAttend:'هل ستتشرفون بالحضور؟',
