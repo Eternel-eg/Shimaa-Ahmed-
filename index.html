@@ -124,6 +124,7 @@
   .intro-block{display:flex;flex-direction:column;align-items:center;gap:2.5cqw}
   .names{font-weight:600;color:var(--ink);line-height:1.25}
   .names span{display:block;font-size:calc(7.4cqw * var(--fs,1));letter-spacing:.1em}
+  .names small{display:block;font-size:0.52em;letter-spacing:.18em;font-weight:500;margin-top:0.15em;color:var(--olive)}
   .names em{display:block;font-style:normal;font-size:calc(5cqw * var(--fs,1));margin:1cqw 0;color:var(--sage);font-weight:400}
   .rule{width:14cqw;height:1px;background:var(--line);margin:0 auto}
   .date{font-size:calc(8cqw * var(--fs,1));letter-spacing:.14em;font-weight:500;line-height:1.1}
@@ -281,7 +282,7 @@
       <div class="intro-block">
         <p class="lead rv" data-el="leadTop" style="--i:1" data-i18n="leadTop">TOGETHER WITH THEIR FAMILIES</p>
         <h1 class="names rv" style="--i:2">
-          <span data-el="name1" data-i18n="name1">Ahmed</span><em data-el="amp">&amp;</em><span data-el="name2" data-i18n="name2">Shimaa</span>
+          <span data-el="name1" data-i18n="name1">Ahmed<small>Farouk</small></span><em data-el="amp">&amp;</em><span data-el="name2" data-i18n="name2">Shimaa<small>Sayed</small></span>
         </h1>
         <p class="lead rv" data-el="leadBottom" style="--i:3" data-i18n="leadBottom">INVITE YOU TO CELEBRATE THEIR WEDDING</p>
       </div>
@@ -468,7 +469,7 @@ const I18N = {
   en: {
     loading:'LOADING', open:'OPEN INVITATION', hint:'TAP TO BEGIN WITH MUSIC',
     leadTop:'TOGETHER WITH THEIR FAMILIES', leadBottom:'INVITE YOU TO CELEBRATE THEIR WEDDING',
-    name1:'Ahmed', name2:'Shimaa',
+    name1:'Ahmed<small>Farouk</small>', name2:'Shimaa<small>Sayed</small>',
     date:'6th January', time:'6:00 PM',
     venueLabel:'VENUE', venueName:'Lucinda Hall', venuePlace:'Dar-Diafa',
     location:'VIEW LOCATION', rsvp:'RSVP',
@@ -490,7 +491,7 @@ const I18N = {
   ar: {
     loading:'جارٍ التحميل', open:'افتح الدعوة', hint:'اضغط للبدء مع الموسيقى',
     leadTop:'تتشرف أسرتا العروسين', leadBottom:'بدعوتكم لحضور حفل زفافهما',
-    name1:'شيماء', name2:'أحمد',
+    name1:'شيماء<small>سيد</small>', name2:'أحمد<small>فاروق</small>',
     date:'٦ يناير', time:'٦:٠٠ مساءً',
     venueLabel:'المكان', venueName:'قاعة لوسيندا', venuePlace:'دار الضيافة - نادي الشرطة ',
     location:'الموقع على الخريطة', rsvp:'تأكيد الحضور',
@@ -565,7 +566,7 @@ const FONT_CATALOG = {
        ['Cormorant SC','wght@400;500;600;700'], ['Playfair Display','wght@400;500;600;700'], ['Bodoni Moda','wght@400;500;600;700'],
        ['Marcellus',''], ['Italiana',''], ['Tangerine','wght@400;700'], ['Great Vibes',''], ['Allura',''], ['Parisienne',''], ['Pinyon Script','']],
   ar: [['Amiri','wght@400;700'], ['Aref Ruqaa','wght@400;700'], ['Reem Kufi','wght@400;500;600;700'], ['El Messiri','wght@400;500;600;700'],
-       ['Cairo','wght@400;500;600;700'], ['Tajawal','wght@400;500;700'], ['Scheherazade New','wght@400;700'], ['Markazi Text','wght@400;500;600;700'],
+       ['Cairo','wght@400;500;600;700'], ['Tajawal','wght@400;500;600;700'], ['Scheherazade New','wght@400;700'], ['Markazi Text','wght@400;500;600;700'],
        ['Noto Naskh Arabic','wght@400;500;600;700'], ['Harmattan','wght@400;500;600;700']]
 };
 const FONT_SPECS = Object.fromEntries([...FONT_CATALOG.en, ...FONT_CATALOG.ar]);
